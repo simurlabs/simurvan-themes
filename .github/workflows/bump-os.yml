@@ -1,0 +1,74 @@
+name: Bump OS
+
+# Edge takes every green commit of main (CHANNELS.md): once Check and
+# Package have both passed on a push to main, tools/bump-os.sh moves the
+# pin in simurlabs/os (packaging/simurvan-themes/PKGBUILD, `_commit` and
+# `pkgver`) to the newest such commit, as the one pull request from
+# bot/themes-bump into its main. Merging that pull request is what puts the
+# themes on Edge; reverting it takes them back. Release candidate and
+# Stable never move here: their branches pin tags, by hand.
+#
+# Started by each of the two workflows finishing on main, whichever is
+# last: the script looks at both runs of every commit, not at the run that
+# started it, so the order they finish in does not matter. It ends with a
+# notice and changes nothing while the OS_BUMP_TOKEN secret is not set,
+# while simurlabs/os has no such recipe yet, or when there is nothing newer
+# to propose.
+
+on:
+  workflow_run:
+    workflows: [Check, Package]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    # A run that did not pass makes nothing newer green; a tag's Package
+    # run is not main's.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    # One at a time: a newer run waits, and of those waiting only the
+    # newest runs. Each proposes the newest green commit, so none is lost.
+    concurrency:
+      group: bump-os
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read     # the Check and Package runs of main's commits
+      contents: read    # the history and tags, for the version
+    steps:
+      - name: The token
+        id: token
+        env:
+          OS_TOKEN: ${{ secrets.OS_BUMP_TOKEN }}
+        run: |
+          if [[ -z $OS_TOKEN ]]; then
+            echo "::notice::bump-os: the OS_BUMP_TOKEN secret is not set: nothing proposed to simurlabs/os (add it to bump Edge)"
+            echo "set=false" >>"$GITHUB_OUTPUT"
+          else
+            echo "set=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.token.outputs.set == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Propose the newest green commit to Edge
+        if: steps.token.outputs.set == 'true'
+        env:
+          OS_TOKEN: ${{ secrets.OS_BUMP_TOKEN }}
+          THEMES_TOKEN: ${{ github.token }}
+          THEMES_REPO: ${{ github.repository }}
+          STARTED_BY: ${{ github.event.workflow_run.html_url || 'workflow_dispatch' }}
+        run: |
+          echo "started by $STARTED_BY"
+          bash tools/bump-os.sh

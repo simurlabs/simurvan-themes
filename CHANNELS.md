@@ -14,8 +14,8 @@ in simurlabs/os). One repository, one key, one channel model.
 
 | Ref in this repository | Package version | GitHub | Reaches machines when the OS pins it on |
 |---|---|---|---|
-| a commit on `main` | `X.Y.ZrcN.rM.g<commit>`, or `0.0.0.rM.g<commit>` before the first tag | the package as a 14-day artifact of the Package run (try it by hand) | `main`: **Edge** |
-| tag `vX.Y.Z-rc.N` | `X.Y.ZrcN` | a release marked *pre-release* | `release/X.Y`: **Release candidate** |
+| a commit on `main` whose Check and Package runs passed | `X.Y.ZrcN.rM.g<commit>`, or `0.0.0.rM.g<commit>` before the first tag | the package as a 14-day artifact of the Package run (try it by hand) | `main`, through the bump pull request: **Edge** |
+| tag `vX.Y.Z-rc.N` | `X.Y.ZrcN` | a release marked *pre-release* | `release/X.Y`, by hand: **Release candidate** |
 | tag `vX.Y.Z` | `X.Y.Z` | a release marked *latest* | `release/X.Y`, then the OS's release: **Stable** |
 
 pacman orders them `1.0.0rc1 < 1.0.0rc1.r3.g… < 1.0.0rc2 < 1.0.0 < 1.0.0.r1.g…`,
@@ -28,8 +28,9 @@ ship in OS `0.2.0-rc.1`, themes `v0.2.0` in OS `0.2.0`.
 ## So who gets new themes when
 
 1. A theme is merged here. Nothing changes on any machine.
-2. When the OS's `main` moves its pin to that commit (a pull request in
-   simurlabs/os), **Edge** gets it with the next green build of `main`.
+2. Once its Check and Package runs both passed, the Bump OS workflow
+   proposes it to the OS (below). When that pull request is merged,
+   **Edge** gets it with the next green build of the OS's `main`.
 3. When an RC is announced, the themes are tagged `vX.Y.Z-rc.N` and the
    OS's `release/X.Y` pins that tag. Only machines that switched to
    **Release candidate** (`simurvan channel set rc`, or Settings → Updates
@@ -42,6 +43,40 @@ ship in OS `0.2.0-rc.1`, themes `v0.2.0` in OS `0.2.0`.
 A machine never installs from this repository's GitHub releases; they are
 for reading and trying. Every file a machine installs is signed by the OS's
 repository key.
+
+## Edge: every green commit, by one pull request
+
+| Channel | What it may carry | Who moves it |
+|---|---|---|
+| **Edge** (OS `main`) | a commit of `main` whose Check and Package runs both passed | the Bump OS workflow, by pull request |
+| **Release candidate** (OS `release/X.Y`) | a tag `vX.Y.Z-rc.N` or `vX.Y.Z` of the line X.Y, never a commit between tags | a maintainer, by pull request |
+| **Stable** (the OS's release) | the final tag `vX.Y.Z` only: Release candidate's bytes once `release/X.Y` is final | the OS's release |
+
+When Check or Package finishes on a push to `main`, the Bump OS workflow
+(`.github/workflows/bump-os.yml`, `tools/bump-os.sh`) finds the newest
+commit of `main` whose Check run and Package run both passed and, if the
+OS's `main` does not pin it yet, sets the branch `bot/themes-bump` in
+simurlabs/os to one commit on top of its `main` that moves `_commit` and
+`pkgver` in `packaging/simurvan-themes/PKGBUILD`, and opens (or updates)
+the one pull request from it, titled
+`chore(themes): Edge takes simurvan-themes <commit>`. Its body lists the
+commits since the current pin and links both green runs. A newer green
+commit updates the same pull request; nothing ever proposes an older one.
+The OS's own build checks it again: on its `main`,
+`packaging/themes-pin.sh` refuses a commit whose Check and Package runs
+did not both pass.
+
+It needs the `OS_BUMP_TOKEN` secret here (a fine-grained token for
+simurlabs/os only, contents and pull requests read and write); without it,
+or before the OS carries the recipe, it ends with a notice and changes
+nothing. Run it by hand from Actions → Bump OS → Run workflow.
+
+**Taking a commit back from Edge** is reverting its bump pull request in
+simurlabs/os: the pin returns to the previous commit, and machines that
+have not updated yet never get it. pacman does not step back on its own,
+so machines that already took it keep it until the next bump; the usual
+fix is a new green commit. Release candidate and Stable are never touched
+by it.
 
 ## Cutting a release candidate
 
