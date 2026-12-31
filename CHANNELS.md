@@ -71,12 +71,14 @@ simurlabs/os only, contents and pull requests read and write); without it,
 or before the OS carries the recipe, it ends with a notice and changes
 nothing. Run it by hand from Actions → Bump OS → Run workflow.
 
-**Taking a commit back from Edge** is reverting its bump pull request in
-simurlabs/os: the pin returns to the previous commit, and machines that
-have not updated yet never get it. pacman does not step back on its own,
-so machines that already took it keep it until the next bump; the usual
-fix is a new green commit. Release candidate and Stable are never touched
-by it.
+**Taking a commit back from Edge** is reverting the bad change here, in
+simurvan-themes: the revert is a new commit, so once its Check and Package
+pass, the bump pull request brings the old themes to simurlabs/os under a
+newer version, and every machine gets them with its next update. Reverting
+the bump pull request in simurlabs/os instead pins an older version, which
+publishing refuses (it never steps a channel back), so nothing would be
+published until the pin moved forward again. Release candidate and Stable
+are never touched by it.
 
 ## Cutting a release candidate
 

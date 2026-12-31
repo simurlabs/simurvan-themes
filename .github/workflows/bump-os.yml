@@ -5,8 +5,11 @@ name: Bump OS
 # pin in simurlabs/os (packaging/simurvan-themes/PKGBUILD, `_commit` and
 # `pkgver`) to the newest such commit, as the one pull request from
 # bot/themes-bump into its main. Merging that pull request is what puts the
-# themes on Edge; reverting it takes them back. Release candidate and
-# Stable never move here: their branches pin tags, by hand.
+# themes on Edge. Taking a change back is reverting it here: the revert is
+# a new green commit, so the next bump brings the old themes under a newer
+# version (reverting the bump pull request in simurlabs/os would pin an
+# older version, which publishing refuses). Release candidate and Stable
+# never move here: their branches pin tags, by hand.
 #
 # Started by each of the two workflows finishing on main, whichever is
 # last: the script looks at both runs of every commit, not at the run that
