@@ -26,7 +26,7 @@ concurrency:
 env:
   # The simurlabs/os commit whose `simurvan` checks the themes. Move it by a
   # pull request when the OS's theme check changes.
-  OS_REF: 50c218f57fe6486dd791926a0ab2f91589b35104
+  OS_REF: 8d3b8293c9a64764b08b82f3706453462ccda0b2
 
 jobs:
   themes:
