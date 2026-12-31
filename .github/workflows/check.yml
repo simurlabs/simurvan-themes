@@ -1,0 +1,120 @@
+name: Check
+
+# Every pull request and every push to main: the themes it touches (all of
+# them when anything outside themes/ changed) through
+#   1. tools/check.py: the folder holds only what a theme holds, plain
+#      files, none over 30 MB, `name` is the folder's; each film one H.264
+#      stream in BT.709 with no sound; no other operating system named
+#      anywhere in the repository;
+#   2. `simurvan theme check`, the OS's own check, from simurlabs/os at
+#      OS_REF. What it prints is shown; only its exit status fails the run
+#      (its notices never do, once the OS's check makes them notices).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The simurlabs/os commit whose `simurvan` checks the themes. Move it by a
+  # pull request when the OS's theme check changes.
+  OS_REF: 50c218f57fe6486dd791926a0ab2f91589b35104
+
+jobs:
+  themes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Which themes
+        id: which
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          all() { find themes -mindepth 1 -maxdepth 1 -type d | sort; }
+          if [[ -z ${BASE:-} || $BASE =~ ^0+$ ]] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            list=$(all)
+          else
+            changed=$(git diff --name-only "$BASE" HEAD)
+            if grep -qv '^themes/' <<<"$changed"; then
+              list=$(all)
+            else
+              list=$(sed -nE 's#^(themes/[^/]+)/.*#\1#p' <<<"$changed" | sort -u | while read -r d; do [[ -d $d ]] && echo "$d"; done)
+            fi
+          fi
+          echo "themes: ${list:-none}"
+          { echo 'list<<EOF'; echo "$list"; echo EOF; } >>"$GITHUB_OUTPUT"
+
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+
+      - name: Repository and films
+        env:
+          LIST: ${{ steps.which.outputs.list }}
+        run: |
+          if [[ -z $LIST ]]; then
+            python3 tools/check.py --names-only
+          else
+            mapfile -t themes <<<"$LIST"
+            python3 tools/check.py "${themes[@]}"
+          fi
+
+      - name: simurvan from the cache
+        if: steps.which.outputs.list != ''
+        id: cli
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: simurvan-bin
+          key: simurvan-cli-${{ env.OS_REF }}
+
+      - name: simurvan from simurlabs/os
+        if: steps.which.outputs.list != '' && steps.cli.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: simurlabs/os
+          ref: ${{ env.OS_REF }}
+          path: os
+          persist-credentials: false
+
+      - name: Build simurvan
+        if: steps.which.outputs.list != '' && steps.cli.outputs.cache-hit != 'true'
+        run: |
+          cd os
+          cargo build --release --locked -p simurvan-cli
+          mkdir -p ../simurvan-bin
+          cp target/release/simurvan ../simurvan-bin/
+
+      - if: steps.which.outputs.list != '' && steps.cli.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: simurvan-bin
+          key: simurvan-cli-${{ env.OS_REF }}
+
+      - name: simurvan theme check
+        if: steps.which.outputs.list != ''
+        env:
+          LIST: ${{ steps.which.outputs.list }}
+        run: |
+          failed=0
+          while read -r d; do
+            [[ -n $d ]] || continue
+            echo "::group::$d"
+            if ! ./simurvan-bin/simurvan theme check "$PWD/$d/theme.toml"; then
+              echo "::error file=$d/theme.toml::simurvan theme check failed for $d"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done <<<"$LIST"
+          exit "$failed"

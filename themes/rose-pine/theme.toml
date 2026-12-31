@@ -1,0 +1,47 @@
+# Rosé Pine: soft dusk, wild roses, pine shadows and gold light.
+# Official Rosé Pine (main) palette; only muted and pine are lifted
+# in lightness so every word reads at 4.5:1.
+schema = 1
+name = "rose-pine"
+display_name = "Rosé Pine"
+description = "Rose dusk over a still lake, pines and gold light"
+author = "Simurvan"
+version = "1.0.0"
+variant = "dark"
+
+[colors]
+base        = "#191724"
+surface     = "#1f1d2e"
+raised      = "#26233a"
+border      = "#403d52"
+text        = "#e0def4"
+subtext     = "#aba7c6"
+muted       = "#8d89a6"
+accent      = "#ebbcba"
+accent_soft = "#403d52"
+turquoise   = "#9ccfd8"
+success     = "#5394b0"
+warning     = "#f6c177"
+danger      = "#fa7d9f"
+
+[terminal]
+# black, red, green, yellow, blue, magenta, cyan, white, then bright.
+ansi = [
+    "#26233a", "#fa7d9f", "#5394b0", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
+    "#8d89a6", "#fa7d9f", "#5394b0", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
+]
+
+[shape]
+radius_window = 0
+radius_control = 0
+border_width = 1
+shadow = "soft"
+
+# No [background] table: the folder's first picture, wallpapers/1-rose-dusk-lake.jpg, is the
+# default, and its film is backgrounds/intros/rose-dusk-lake.mp4 then
+# backgrounds/loops/rose-dusk-lake.mp4 (found by the picture's stem). Wallpapers 2-4
+# have no film of their own and show as plain stills.
+
+[motion]
+fps = 30
+scale = 1.0

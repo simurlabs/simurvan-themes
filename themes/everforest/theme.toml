@@ -1,0 +1,47 @@
+# Everforest: a comfortable green forest, a mossy glade pool in early morning mist.
+# Official Everforest dark (medium) palette; only grey2, grey1, red and the terminal's
+# grey are lifted in lightness so every word reads at 4.5:1.
+schema = 1
+name = "everforest"
+display_name = "Everforest"
+description = "Soft green forest, a mossy glade pool in morning mist"
+author = "Simurvan"
+version = "1.0.0"
+variant = "dark"
+
+[colors]
+base        = "#2d353b"
+surface     = "#2d353b"
+raised      = "#343f44"
+border      = "#4f585e"
+text        = "#ebdec1"
+subtext     = "#9faba2"
+muted       = "#9daba1"
+accent      = "#a7c080"
+accent_soft = "#425047"
+turquoise   = "#83c092"
+success     = "#a7c080"
+warning     = "#dbbc7f"
+danger      = "#ffb4b3"
+
+[terminal]
+# black, red, green, yellow, blue, magenta, cyan, white, then bright.
+ansi = [
+    "#475258", "#ffb4b3", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa",
+    "#9da9b0", "#ffb4b3", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa",
+]
+
+[shape]
+radius_window = 0
+radius_control = 0
+border_width = 1
+shadow = "soft"
+
+# No [background] table: the folder's first picture, wallpapers/1-mossy-glade-pool.jpg, is the
+# default, and its film is backgrounds/intros/mossy-glade-pool.mp4 then
+# backgrounds/loops/mossy-glade-pool.mp4 (found by the picture's stem). Wallpapers 2-4
+# have no film of their own and show as plain stills.
+
+[motion]
+fps = 30
+scale = 1.0

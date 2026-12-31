@@ -1,0 +1,47 @@
+# Catppuccin Mocha: soothing pastel night, a cat asleep at a rainy attic window.
+# Official Catppuccin Mocha palette (catppuccin/palette v1.8.0); only overlay1 (muted) and the terminal's
+# bright black are lifted in lightness so every word reads at 4.5:1.
+schema = 1
+name = "catppuccin"
+display_name = "Catppuccin"
+description = "Soothing pastel night, a cat asleep at a rainy attic window"
+author = "Simurvan"
+version = "1.0.0"
+variant = "dark"
+
+[colors]
+base        = "#1e1e2e"
+surface     = "#1e1e2e"
+raised      = "#313244"
+border      = "#6c7086"
+text        = "#d4ddfb"
+subtext     = "#a6adc8"
+muted       = "#959ab3"
+accent      = "#cba6f7"
+accent_soft = "#45475a"
+turquoise   = "#94e2d5"
+success     = "#a6e3a1"
+warning     = "#f9e2af"
+danger      = "#f38ba8"
+
+[terminal]
+# black, red, green, yellow, blue, magenta, cyan, white, then bright.
+ansi = [
+    "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8",
+    "#979ab1", "#f37799", "#89d88b", "#ebd391", "#74a8fc", "#f2aede", "#6bd7ca", "#bac2de",
+]
+
+[shape]
+radius_window = 0
+radius_control = 0
+border_width = 1
+shadow = "soft"
+
+# No [background] table: the folder's first picture, wallpapers/1-attic-window-cat.jpg, is the
+# default, and its film is backgrounds/intros/attic-window-cat.mp4 then
+# backgrounds/loops/attic-window-cat.mp4 (found by the picture's stem). Wallpapers 2-4
+# have no film of their own and show as plain stills.
+
+[motion]
+fps = 30
+scale = 1.0

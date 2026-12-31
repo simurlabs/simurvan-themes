@@ -1,0 +1,69 @@
+# shellcheck shell=bash disable=SC2034,SC2154
+# The simurvan-themes package, built from this checkout (not from a
+# tarball): run `makepkg` in packaging/. Every theme folder under themes/
+# goes to /usr/share/simurvan/themes/<name>/ as it is, each file 0644.
+#
+# The version comes from the newest tag (CHANNELS.md):
+#   at a tag vX.Y.Z          X.Y.Z
+#   at a tag vX.Y.Z-rc.N     X.Y.ZrcN
+#   N commits after one      <that>.rN.g<commit>
+#   no tag yet               0.0.0.rN.g<commit>  (N: every commit)
+# pacman sorts 1.0.0rc1 < 1.0.0rc1.r3.gabc < 1.0.0rc2 < 1.0.0 < 1.0.0.r1.gdef.
+# It needs the whole history and its tags (fetch-depth: 0).
+
+pkgname=simurvan-themes
+pkgver=0.0.0
+pkgrel=1
+pkgdesc="Simurvan: the themes the desktop ships with (colours, pictures and films)"
+arch=(any)
+url="https://github.com/simurlabs/simurvan-themes"
+license=(GPL-3.0-only)
+makedepends=(git python)
+options=(!strip !debug)
+
+_src() { cd "$startdir/.." && pwd; }
+
+# The version of a tag: vX.Y.Z is X.Y.Z, vX.Y.Z-rc.N is X.Y.ZrcN (makepkg
+# refuses a '-' in pkgver). Anything else fails.
+_tag_version() { # _tag_version TAG
+    [[ $1 =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-rc\.([1-9][0-9]*))?$ ]] ||
+        { echo "pkgver: not a release tag (vX.Y.Z or vX.Y.Z-rc.N): '$1'" >&2; return 1; }
+    printf '%s%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[3]:+rc${BASH_REMATCH[3]}}"
+}
+
+pkgver() {
+    local src d t
+    src=$(_src)
+    [[ $(git -C "$src" rev-parse --is-shallow-repository) == false ]] ||
+        { echo "pkgver: $src is a shallow checkout: the version counts commits" >&2; return 1; }
+    # A commit tagged twice (its last candidate, then its release) is the
+    # release: the final tag wins, else the newest candidate.
+    t=$(git -C "$src" tag --points-at HEAD --list 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+    [[ -n $t ]] || t=$(git -C "$src" tag --points-at HEAD --list 'v[0-9]*' | sort -V | tail -n1)
+    if [[ -n $t ]]; then
+        _tag_version "$t"
+    elif d=$(git -C "$src" describe --tags --long --abbrev=8 --match 'v[0-9]*' 2>/dev/null); then
+        [[ $d =~ ^(v.+)-([0-9]+)-g([0-9a-f]+)$ ]] || { echo "pkgver: cannot read '$d'" >&2; return 1; }
+        local n=${BASH_REMATCH[2]} g=${BASH_REMATCH[3]} v
+        v=$(_tag_version "${BASH_REMATCH[1]}") || return 1
+        printf '%s.r%s.g%s' "$v" "$n" "$g"
+    else
+        printf '0.0.0.r%s.g%s' "$(git -C "$src" rev-list --count HEAD)" "$(git -C "$src" rev-parse --short=8 HEAD)"
+    fi
+}
+
+check() {
+    cd "$(_src)" || return 1
+    python3 tools/check.py --no-films
+}
+
+package() {
+    local src f rel
+    src=$(_src)
+    cd "$src/themes" || return 1
+    while IFS= read -r -d '' f; do
+        rel=${f#./}
+        install -Dm644 -- "$rel" "$pkgdir/usr/share/simurvan/themes/$rel"
+    done < <(find . -type f -print0 | sort -z)
+    install -Dm644 -- "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

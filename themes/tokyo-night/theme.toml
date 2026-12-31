@@ -1,0 +1,47 @@
+# Tokyo Night: indigo night, rain on a moonlit canal, paper-lantern amber.
+# Official Tokyo Night (night) palette; only muted and ansi 8 are lifted
+# in lightness so every word reads at 4.5:1.
+schema = 1
+name = "tokyo-night"
+display_name = "Tokyo Night"
+description = "Indigo night, rain on a canal, amber lanterns"
+author = "Simurvan"
+version = "1.0.0"
+variant = "dark"
+
+[colors]
+base        = "#1a1b26"
+surface     = "#1f2335"
+raised      = "#292e42"
+border      = "#3b4261"
+text        = "#c0caf5"
+subtext     = "#a9b1d6"
+muted       = "#8a94c2"
+accent      = "#7aa2f7"
+accent_soft = "#283457"
+turquoise   = "#7dcfff"
+success     = "#9ece6a"
+warning     = "#e0af68"
+danger      = "#ff869b"
+
+[terminal]
+# black, red, green, yellow, blue, magenta, cyan, white, then bright.
+ansi = [
+    "#15161e", "#ff869b", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6",
+    "#8c95b9", "#ff899d", "#9fe044", "#faba4a", "#8db0ff", "#c7a9ff", "#a4daff", "#c0caf5",
+]
+
+[shape]
+radius_window = 0
+radius_control = 0
+border_width = 1
+shadow = "soft"
+
+# No [background] table: the folder's first picture, wallpapers/1-moonlit-canal.jpg, is the
+# default, and its film is backgrounds/intros/moonlit-canal.mp4 then
+# backgrounds/loops/moonlit-canal.mp4 (found by the picture's stem). Wallpapers 2-4
+# have no film of their own and show as plain stills.
+
+[motion]
+fps = 30
+scale = 1.0

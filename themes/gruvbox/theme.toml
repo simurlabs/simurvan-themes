@@ -1,0 +1,48 @@
+# Gruvbox: retro groove, an autumn millpond at golden hour, warm and faded.
+# Official gruvbox dark (medium contrast) palette; only the quiet greys and the
+# reds, blue, purple and aqua of the terminal are lifted in lightness so every
+# word reads at 4.5:1.
+schema = 1
+name = "gruvbox"
+display_name = "Gruvbox"
+description = "Retro groove, an autumn millpond at golden hour"
+author = "Simurvan"
+version = "1.0.0"
+variant = "dark"
+
+[colors]
+base        = "#282828"
+surface     = "#282828"
+raised      = "#3c3836"
+border      = "#665c54"
+text        = "#ebdbb2"
+subtext     = "#afa08b"
+muted       = "#af9f90"
+accent      = "#fe8019"
+accent_soft = "#504945"
+turquoise   = "#8ec07c"
+success     = "#b8bb26"
+warning     = "#fabd2f"
+danger      = "#ff9681"
+
+[terminal]
+# black, red, green, yellow, blue, magenta, cyan, white, then bright.
+ansi = [
+    "#282828", "#ff7967", "#a7a731", "#d79921", "#6cacaf", "#dc89ae", "#79af7b", "#a89984",
+    "#af9f90", "#ff9681", "#b8bb26", "#fabd2f", "#87a99c", "#d98ba0", "#8ec07c", "#ebdbb2",
+]
+
+[shape]
+radius_window = 0
+radius_control = 0
+border_width = 1
+shadow = "soft"
+
+# No [background] table: the folder's first picture, wallpapers/1-autumn-millpond.jpg, is the
+# default, and its film is backgrounds/intros/autumn-millpond.mp4 then
+# backgrounds/loops/autumn-millpond.mp4 (found by the picture's stem). Wallpapers 2-4
+# have no film of their own and show as plain stills.
+
+[motion]
+fps = 30
+scale = 1.0

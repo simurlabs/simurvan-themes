@@ -1,0 +1,47 @@
+# Catppuccin Latte: soothing pastel morning, a cat asleep in the sun at an attic window.
+# Official Catppuccin Latte palette (catppuccin/palette v1.8.0). Only the word colours too faint to read on a
+# light base are darkened, in lightness only (hue and strength kept), until every word reads at 4.5:1.
+schema = 1
+name = "catppuccin-latte"
+display_name = "Catppuccin Latte"
+description = "Soothing pastel morning, a cat asleep in the sun"
+author = "Simurvan"
+version = "1.0.0"
+variant = "light"
+
+[colors]
+base        = "#eff1f5"
+surface     = "#eff1f5"
+raised      = "#e6e9ef"
+border      = "#9ca0b0"
+text        = "#4c4f69"
+subtext     = "#5c5f77"
+muted       = "#656879"
+accent      = "#8738ee"
+accent_soft = "#ccd0da"
+turquoise   = "#00757c"
+success     = "#0e7a00"
+warning     = "#a25500"
+danger      = "#bc0030"
+
+[terminal]
+# black, red, green, yellow, blue, magenta, cyan, white, then bright.
+ansi = [
+    "#5c5f77", "#bc0030", "#0e7a00", "#a25500", "#145deb", "#ac3c91", "#00757c", "#acb0be",
+    "#65687e", "#d01333", "#007b00", "#9f5600", "#365aea", "#ae3b8e", "#00747d", "#bcc0cc",
+]
+
+[shape]
+radius_window = 0
+radius_control = 0
+border_width = 1
+shadow = "soft"
+
+# No [background] table: the folder's first picture, wallpapers/1-attic-window-morning.jpg, is the
+# default, and its film is backgrounds/intros/attic-window-morning.mp4 then
+# backgrounds/loops/attic-window-morning.mp4 (found by the picture's stem). Wallpapers 2-4
+# have no film of their own and show as plain stills.
+
+[motion]
+fps = 30
+scale = 1.0

@@ -1,0 +1,48 @@
+# Nord: arctic blue hour, still fjords, frost, sea fog and quiet snow.
+# Official Nord palette (Polar Night, Snow Storm, Frost, Aurora); only the
+# quiet greys, red, blue and purple are lifted in lightness so every
+# word reads at 4.5:1.
+schema = 1
+name = "nord"
+display_name = "Nord"
+description = "Arctic blue hour, a still fjord, frost and falling snow"
+author = "Simurvan"
+version = "1.0.0"
+variant = "dark"
+
+[colors]
+base        = "#2e3440"
+surface     = "#2e3440"
+raised      = "#3b4252"
+border      = "#4c566a"
+text        = "#e1e7f2"
+subtext     = "#a8aeb9"
+muted       = "#a0aeca"
+accent      = "#88c0d0"
+accent_soft = "#434c5e"
+turquoise   = "#8fbcbb"
+success     = "#a3be8c"
+warning     = "#ebcb8b"
+danger      = "#ffb3b7"
+
+[terminal]
+# black, red, green, yellow, blue, magenta, cyan, white, then bright.
+ansi = [
+    "#3b4252", "#ffb3b7", "#a3be8c", "#ebcb8b", "#90b1d1", "#c9a2c2", "#88c0d0", "#e5e9f0",
+    "#a3aec5", "#ffb3b7", "#a3be8c", "#ebcb8b", "#90b1d1", "#c9a2c2", "#8fbcbb", "#eceff4",
+]
+
+[shape]
+radius_window = 0
+radius_control = 0
+border_width = 1
+shadow = "soft"
+
+# No [background] table: the folder's first picture, wallpapers/1-blue-hour-fjord.jpg, is the
+# default, and its film is backgrounds/intros/blue-hour-fjord.mp4 then
+# backgrounds/loops/blue-hour-fjord.mp4 (found by the picture's stem). Wallpapers 2-4
+# have no film of their own and show as plain stills.
+
+[motion]
+fps = 30
+scale = 1.0
