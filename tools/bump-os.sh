@@ -67,6 +67,8 @@ get() { call "$1" GET "$2"; }
 call() {
     local code
     code=$(api "$@")
+    [[ $code != 401 || $1 != "${OS_TOKEN:-}" ]] ||
+        die "$2 $3: HTTP 401, GitHub refuses the OS_BUMP_TOKEN secret (wrong, expired or revoked): replace it with a fine-grained token for $OS_REPO (contents and pull requests, read and write)"
     [[ $code == 2* ]] || die "$2 $3: HTTP $code $(head -c 300 "$W/body")"
     cat "$W/body"
 }
@@ -79,7 +81,10 @@ write() { # write METHOD PATH JSON: a call to simurlabs/os that changes it
     fi
 }
 
-[[ -n ${OS_TOKEN:-} ]] ||
+# A secret pasted with a newline or spaces around it is the same token.
+OS_TOKEN=${OS_TOKEN:-}
+OS_TOKEN=${OS_TOKEN//[[:space:]]/}
+[[ -n $OS_TOKEN ]] ||
     notice "the OS_BUMP_TOKEN secret is not set: nothing proposed to $OS_REPO (add it to bump Edge)"
 [[ $(git -C "$ROOT" rev-parse --is-shallow-repository) == false ]] ||
     die "the checkout is shallow: the version counts commits (fetch-depth: 0)"
