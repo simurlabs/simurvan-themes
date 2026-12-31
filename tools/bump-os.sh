@@ -42,7 +42,7 @@ W=$(mktemp -d)
 trap 'rm -rf -- "$W"' EXIT
 
 notice() { printf '::notice::bump-os: %s\n' "$*"; summary "$*"; exit 0; }
-die() { printf '::error::bump-os: %s\n' "$*"; exit 1; }
+die() { printf '::error::bump-os: %s\n' "$*" >&2; exit 1; }
 summary() { [[ -z ${GITHUB_STEP_SUMMARY:-} ]] || printf '%s\n' "$*" >>"$GITHUB_STEP_SUMMARY"; }
 
 # api TOKEN METHOD PATH [JSON]: the answer's body in $W/body, its HTTP
