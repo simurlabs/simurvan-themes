@@ -13,20 +13,37 @@ name: Bump OS
 #
 # Started by each of the two workflows finishing on main, whichever is
 # last: the script looks at both runs of every commit, not at the run that
-# started it, so the order they finish in does not matter. It ends with a
-# notice and changes nothing while the OS_BUMP_TOKEN secret is not set,
-# while simurlabs/os has no such recipe yet, or when there is nothing newer
-# to propose.
+# started it, so the order they finish in does not matter. Also once a day,
+# in case such a run was missed, and by hand. It ends with a notice and
+# changes nothing when there is no token, while simurlabs/os has no such
+# recipe yet, or when there is nothing newer to propose.
+#
+# It writes to simurlabs/os as the simurvan-themes-bot GitHub App
+# (variable APP_CLIENT_ID, secret APP_PRIVATE_KEY; CHANNELS.md), whose key
+# does not expire; the OS_BUMP_TOKEN secret is used only while the App's
+# variable is not set. In simurlabs/os, Themes bump auto-merge merges the
+# pull request once its checks there pass. When the bump job fails, the one
+# issue "Bump OS is failing" is opened (or commented on); the next run that
+# passes closes it, so it never fails unseen.
 
 on:
   workflow_run:
     workflows: [Check, Package]
     types: [completed]
     branches: [main]
+  schedule:
+    - cron: "37 4 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# One run at a time, its bump and its alarm together, so the issue follows
+# the bumps in order: a newer run waits, and of those waiting only the
+# newest runs. Each proposes the newest green commit, so none is lost.
+concurrency:
+  group: bump-os
+  cancel-in-progress: false
 
 jobs:
   bump:
@@ -34,25 +51,33 @@ jobs:
     # run is not main's.
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'schedule' ||
       (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
-    # One at a time: a newer run waits, and of those waiting only the
-    # newest runs. Each proposes the newest green commit, so none is lost.
-    concurrency:
-      group: bump-os
-      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       actions: read     # the Check and Package runs of main's commits
       contents: read    # the history and tags, for the version
     steps:
+      - name: The App's token
+        id: app
+        if: vars.APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: simurlabs
+          repositories: os
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: The token
         id: token
         env:
-          OS_TOKEN: ${{ secrets.OS_BUMP_TOKEN }}
+          OS_TOKEN: ${{ steps.app.outputs.token || secrets.OS_BUMP_TOKEN }}
         run: |
           if [[ -z $OS_TOKEN ]]; then
-            echo "::notice::bump-os: the OS_BUMP_TOKEN secret is not set: nothing proposed to simurlabs/os (add it to bump Edge)"
+            echo "::notice::bump-os: no token for simurlabs/os (the simurvan-themes-bot App: APP_CLIENT_ID and APP_PRIVATE_KEY; or OS_BUMP_TOKEN): nothing proposed"
             echo "set=false" >>"$GITHUB_OUTPUT"
           else
             echo "set=true" >>"$GITHUB_OUTPUT"
@@ -68,10 +93,34 @@ jobs:
       - name: Propose the newest green commit to Edge
         if: steps.token.outputs.set == 'true'
         env:
-          OS_TOKEN: ${{ secrets.OS_BUMP_TOKEN }}
+          OS_TOKEN: ${{ steps.app.outputs.token || secrets.OS_BUMP_TOKEN }}
           THEMES_TOKEN: ${{ github.token }}
           THEMES_REPO: ${{ github.repository }}
-          STARTED_BY: ${{ github.event.workflow_run.html_url || 'workflow_dispatch' }}
+          STARTED_BY: ${{ github.event.workflow_run.html_url || github.event_name }}
         run: |
           echo "started by $STARTED_BY"
           bash tools/bump-os.sh
+
+  # Never unseen: a failed bump opens (or comments on) one issue, and the
+  # next bump that passes closes it.
+  alarm:
+    needs: bump
+    if: always() && (needs.bump.result == 'failure' || needs.bump.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: tools
+
+      - name: Open, or close, "Bump OS is failing"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THEMES_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ needs.bump.result }}
+        run: bash tools/bump-os-alarm.sh "$RESULT"

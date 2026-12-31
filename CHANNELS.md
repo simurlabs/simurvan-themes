@@ -66,10 +66,25 @@ The OS's own build checks it again: on its `main`,
 `packaging/themes-pin.sh` refuses a commit whose Check and Package runs
 did not both pass.
 
-It needs the `OS_BUMP_TOKEN` secret here (a fine-grained token for
-simurlabs/os only, contents and pull requests read and write); without it,
-or before the OS carries the recipe, it ends with a notice and changes
-nothing. Run it by hand from Actions → Bump OS → Run workflow.
+In simurlabs/os, its Themes bump auto-merge workflow merges that pull
+request by itself once every check of it there has passed, and only when
+it moves nothing but the pin. So a green commit here reaches Edge with
+nobody pressing anything.
+
+It writes to simurlabs/os as the GitHub App `simurvan-themes-bot` (owned
+by simurlabs, installed on simurlabs/os only, contents and pull requests
+read and write): its Client ID is the variable `APP_CLIENT_ID` here and
+its private key the secret `APP_PRIVATE_KEY`. An App's key does not
+expire. The `OS_BUMP_TOKEN` secret (a fine-grained token) is used only
+while `APP_CLIENT_ID` is not set. Without either, or before the OS carries
+the recipe, it ends with a notice and changes nothing.
+
+It also runs once a day, in case a run of Check or Package was missed, and
+by hand from Actions → Bump OS → Run workflow. When it fails, it opens one
+issue, "Bump OS is failing" (or comments on the one open), and the next
+run that passes closes it. If the App's key is ever lost or leaked: the
+App's settings in simurlabs → Generate a private key, set it as
+`APP_PRIVATE_KEY` here and in simurlabs/os, then delete the old key.
 
 **Taking a commit back from Edge** is reverting the bad change here, in
 simurvan-themes: the revert is a new commit, so once its Check and Package

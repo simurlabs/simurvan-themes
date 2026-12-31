@@ -23,8 +23,9 @@
 # request already carries the candidate. Any other failure is an error.
 #
 # Environment: OS_TOKEN (simurlabs/os contents and pull requests, read and
-# write), THEMES_TOKEN (reads this repository's runs), THEMES_REPO
-# (default simurlabs/simurvan-themes), OS_REPO (default simurlabs/os),
+# write: the simurvan-themes-bot App's token in the workflow),
+# THEMES_TOKEN (reads this repository's runs), THEMES_REPO (default
+# simurlabs/simurvan-themes), OS_REPO (default simurlabs/os),
 # BUMP_API (default https://api.github.com), BUMP_DRY_RUN=1 (read
 # everything, write nothing), BUMP_DEPTH (commits of main looked at,
 # default 50). Needs bash, git, curl, jq, base64.
@@ -68,7 +69,7 @@ call() {
     local code
     code=$(api "$@")
     [[ $code != 401 || $1 != "${OS_TOKEN:-}" ]] ||
-        die "$2 $3: HTTP 401, GitHub refuses the OS_BUMP_TOKEN secret (wrong, expired or revoked): replace it with a fine-grained token for $OS_REPO (contents and pull requests, read and write)"
+        die "$2 $3: HTTP 401, GitHub refuses the token for $OS_REPO (the simurvan-themes-bot App's key, or the OS_BUMP_TOKEN secret, is wrong or revoked): make a new key for the App and set APP_PRIVATE_KEY (CHANNELS.md)"
     [[ $code == 2* ]] || die "$2 $3: HTTP $code $(head -c 300 "$W/body")"
     cat "$W/body"
 }
@@ -85,7 +86,7 @@ write() { # write METHOD PATH JSON: a call to simurlabs/os that changes it
 OS_TOKEN=${OS_TOKEN:-}
 OS_TOKEN=${OS_TOKEN//[[:space:]]/}
 [[ -n $OS_TOKEN ]] ||
-    notice "the OS_BUMP_TOKEN secret is not set: nothing proposed to $OS_REPO (add it to bump Edge)"
+    notice "no token for $OS_REPO (the simurvan-themes-bot App: APP_CLIENT_ID and APP_PRIVATE_KEY; or OS_BUMP_TOKEN): nothing proposed (CHANNELS.md)"
 [[ $(git -C "$ROOT" rev-parse --is-shallow-repository) == false ]] ||
     die "the checkout is shallow: the version counts commits (fetch-depth: 0)"
 head=$(git -C "$ROOT" rev-parse HEAD)
