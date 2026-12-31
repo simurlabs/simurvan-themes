@@ -53,11 +53,16 @@ git push origin v0.2.0-rc.1
 
 The Package workflow builds `simurvan-themes-0.2.0rc1-1-any.pkg.tar.zst`
 and makes the pre-release `v0.2.0-rc.1`. Then, in simurlabs/os, a pull
-request into `release/0.2` sets the pin to the tag's commit:
+request into `release/0.2` moves the pin in
+`packaging/simurvan-themes/PKGBUILD` to the tag (ADR 0400 there):
 
 ```sh
-git rev-list -n1 v0.2.0-rc.1      # the full commit for THEMES_COMMIT
+git rev-list -n1 v0.2.0-rc.1      # _commit=<this full commit>
+                                  # pkgver=0.2.0rc1
 ```
+
+The OS's build refuses, on a release branch, any pin that is not a tag of
+its line, and once the branch's version is final, any but the release tag.
 
 Merging it is what puts the themes on Release candidate. A fix is a new
 candidate: commit, tag `v0.2.0-rc.2`, move the pin.
@@ -70,8 +75,8 @@ git push origin v0.2.0
 ```
 
 The Package workflow makes the release `v0.2.0` (latest). In simurlabs/os,
-`release/0.2` pins it (the same commit, so the same files under the
-version `0.2.0`), Release candidate serves it, and the OS's release copies
+`release/0.2` pins it (`pkgver=0.2.0`; the same commit, so the same
+files under the version `0.2.0`), Release candidate serves it, and the OS's release copies
 Release candidate to Stable.
 
 ## Taking a tag back
