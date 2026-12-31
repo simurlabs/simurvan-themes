@@ -5,7 +5,7 @@
 # 1) of packaging/simurvan-themes/PKGBUILD; nothing is written without a
 # token, a green commit newer than the pin, or the recipe there. A
 # stand-in for GitHub's API (curl), no network; this checkout's own
-# history (fetch-depth: 0) as main. Needs bash, git, jq, base64.
+# history (fetch-depth: 0) as main. Needs bash, git, jq, base64, awk.
 set -uo pipefail
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 TW=$(mktemp -d)
@@ -99,4 +99,16 @@ bump; ok "PR already proposes it: notice, no write" "grep -q 'already proposes $
 
 sed -E "s/^_commit=.*/_commit=$HEAD/" "$OSREC" >"$TW/f/recipe"
 bump; ok "os main already pins head: notice" "grep -q 'already pins main.s head' $TW/out && ! grep -qE '^(POST|PATCH)' $TW/calls"
+# The workflow: a run whose bump is skipped never shares the bumps' queue,
+# so it cannot replace a waiting bump (Greptile on #2): the concurrency
+# group is 'bump-os' exactly when the bump job's condition holds. Read as
+# text (each a folded `>-` block), no YAML library.
+WFY=$REPO/.github/workflows/bump-os.yml
+flat() { tr -s ' \n' ' ' | sed -E 's/^ //; s/ $//'; }
+cond=$(awk '/^  bump:/ {b = 1} b && /^    if: >-$/ {f = 1; next} f && /^    [a-z#]/ {exit} f' "$WFY" | flat)
+group=$(awk '/^concurrency:/ {c = 1} c && /^  group: >-$/ {f = 1; next} f && /^  [a-z]/ {exit} f' "$WFY" | flat)
+want="\${{ ($cond) && 'bump-os' || format('bump-os-skipped-{0}', github.run_id) }}"
+same=no
+if [[ -n $cond && $group == "$want" ]] && awk '/^concurrency:/ {c = 1} c && /^  cancel-in-progress: false$/ {f = 1} END {exit !f}' "$WFY"; then same=yes; fi
+ok "workflow: skipped runs get a group of their own" "[[ $same == yes ]]"
 echo "bump-os: $PASS passed, $FAIL failed"; ((FAIL==0))
