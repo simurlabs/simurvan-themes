@@ -218,7 +218,7 @@ That commit passed both of its repository's gates on main:
 $changes
 
 Release candidate and Stable are not touched: \`release/X.Y\` pins only themes tags (\`packaging/themes-pin.sh\`).
-Roll back: revert this pull request's commit.
+Roll back: revert the bad change in [$THEMES_REPO](https://github.com/$THEMES_REPO); once the revert passes its checks, the next bump brings the old themes here under a newer version. Reverting this pull request instead pins an older version, which publishing refuses (it never steps a channel back).
 
 Opened by simurvan-themes' Bump OS workflow, which updates this one pull request (branch \`$BRANCH\`, reset onto main) whenever a newer commit of themes main goes green.
 EOF
