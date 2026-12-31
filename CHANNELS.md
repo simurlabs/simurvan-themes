@@ -89,7 +89,7 @@ git push origin v0.2.0-rc.1
 The Package workflow builds `simurvan-themes-0.2.0rc1-1-any.pkg.tar.zst`
 and makes the pre-release `v0.2.0-rc.1`. Then, in simurlabs/os, a pull
 request into `release/0.2` moves the pin in
-`packaging/simurvan-themes/PKGBUILD` to the tag (ADR 0400 there):
+`packaging/simurvan-themes/PKGBUILD` to the tag (ADR 0401 there):
 
 ```sh
 git rev-list -n1 v0.2.0-rc.1      # _commit=<this full commit>

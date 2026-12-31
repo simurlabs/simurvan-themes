@@ -204,7 +204,7 @@ else
     changes="The current pin ${pin:0:8} ($pinver) cannot be compared with $short (HTTP $code); see https://github.com/$THEMES_REPO/commits/$cand"
 fi
 body=$(cat <<EOF
-Moves **Edge** (main) to [simurvan-themes \`$short\`](https://github.com/$THEMES_REPO/commit/$cand), version \`$version\`, in \`$RECIPE\` (\`_commit\`, \`pkgver\`, \`pkgrel=1\`), ADR 0400.
+Moves **Edge** (main) to [simurvan-themes \`$short\`](https://github.com/$THEMES_REPO/commit/$cand), version \`$version\`, in \`$RECIPE\` (\`_commit\`, \`pkgver\`, \`pkgrel=1\`), ADR 0401.
 
 That commit passed both of its repository's gates on main:
 - Check: $check_url
