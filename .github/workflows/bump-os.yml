@@ -40,9 +40,15 @@ permissions:
 
 # One run at a time, its bump and its alarm together, so the issue follows
 # the bumps in order: a newer run waits, and of those waiting only the
-# newest runs. Each proposes the newest green commit, so none is lost.
+# newest runs. Each proposes the newest green commit, so none is lost. A
+# run whose bump would be skipped (a run that did not pass, a tag's) gets
+# a group of its own, so it never takes a waiting bump's place.
 concurrency:
-  group: bump-os
+  group: >-
+    ${{ ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+    github.event_name == 'schedule' ||
+    (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
+    && 'bump-os' || format('bump-os-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:

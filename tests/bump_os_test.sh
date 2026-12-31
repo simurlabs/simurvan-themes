@@ -99,4 +99,14 @@ bump; ok "PR already proposes it: notice, no write" "grep -q 'already proposes $
 
 sed -E "s/^_commit=.*/_commit=$HEAD/" "$OSREC" >"$TW/f/recipe"
 bump; ok "os main already pins head: notice" "grep -q 'already pins main.s head' $TW/out && ! grep -qE '^(POST|PATCH)' $TW/calls"
+# The workflow: a run whose bump is skipped never shares the bumps' queue,
+# so it cannot replace a waiting bump (Greptile on #2): the concurrency
+# group is 'bump-os' exactly when the bump job's condition holds.
+ok "workflow: skipped runs get a group of their own" "python3 - '$REPO/.github/workflows/bump-os.yml' <<'PY'
+import re, sys, yaml
+w = yaml.safe_load(open(sys.argv[1]))
+norm = lambda t: re.sub(r'\\s+', ' ', t).strip()
+cond, group = norm(w['jobs']['bump']['if']), norm(w['concurrency']['group'])
+sys.exit(0 if group == \"\${{ (\" + cond + \") && 'bump-os' || format('bump-os-skipped-{0}', github.run_id) }}\" and w['concurrency']['cancel-in-progress'] is False else 1)
+PY"
 echo "bump-os: $PASS passed, $FAIL failed"; ((FAIL==0))
