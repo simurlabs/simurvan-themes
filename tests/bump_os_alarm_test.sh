@@ -32,7 +32,7 @@ p=${url#https://api.test/repos/simurlabs/simurvan-themes}
 echo "$method $p $data" >>"$work/calls"
 code=200 body='{}'
 case "$method $p" in
-    "GET /issues?state=open&per_page=100") body=$(cat "$work/issues") ;;
+    "GET /issues?state=open&per_page=100&page="*) body=$(cat "$work/issues${p##*page=}" 2>/dev/null || echo '[]') ;;
     "POST /issues") code=201 body='{"number":12}' ;;
     "POST /issues/"*"/comments") code=201 ;;
     "PATCH /issues/"*) ;;
@@ -44,8 +44,13 @@ C
 chmod +x "$work/bin/curl"
 export PATH="$work/bin:$PATH" ALARM_API=https://api.test GH_TOKEN=t RUN_URL=https://runs/9
 run() { rm -f "$work/calls"; touch "$work/calls"; bash "$S" "$@" >"$work/out" 2>&1; }
-none() { echo '[{"number":3,"title":"Something else"},{"number":4,"title":"Bump OS is failing","pull_request":{}}]' >"$work/issues"; }
-one() { echo '[{"number":3,"title":"Something else"},{"number":8,"title":"Bump OS is failing"}]' >"$work/issues"; }
+none() { rm -f "$work"/issues*; echo '[{"number":3,"title":"Something else"},{"number":4,"title":"Bump OS is failing","pull_request":{}}]' >"$work/issues1"; }
+one() { rm -f "$work"/issues*; echo '[{"number":3,"title":"Something else"},{"number":8,"title":"Bump OS is failing"}]' >"$work/issues1"; }
+later() { # the alarm on page 2, behind 100 newer issues
+    rm -f "$work"/issues*
+    jq -n '[range(100) | {number: (1000 + .), title: "Other"}]' >"$work/issues1"
+    echo '[{"number":8,"title":"Bump OS is failing"}]' >"$work/issues2"
+}
 
 none; run failure; rc=$?
 ok "failure, no issue: opens one" "((rc == 0)) && grep -q '^POST /issues {\"title\":\"Bump OS is failing\"' $work/calls && grep -q 'opened #12' $work/out"
@@ -55,6 +60,10 @@ one; run failure; rc=$?
 ok "failure, issue open: one comment, no second issue" "((rc == 0)) && grep -q '^POST /issues/8/comments .*Failed again: https://runs/9' $work/calls && ! grep -q '^POST /issues ' $work/calls"
 one; run success; rc=$?
 ok "success, issue open: comments and closes it" "((rc == 0)) && grep -q '^POST /issues/8/comments .*Passed again' $work/calls && grep -q '^PATCH /issues/8 {\"state\":\"closed\"' $work/calls"
+later; run failure; rc=$?
+ok "the issue on a later page: found, commented, no duplicate (Greptile #2)" "((rc == 0)) && grep -q '^POST /issues/8/comments' $work/calls && ! grep -q '^POST /issues ' $work/calls && grep -q 'page=2' $work/calls"
+later; run success; rc=$?
+ok "... and closed by the next success" "((rc == 0)) && grep -q '^PATCH /issues/8 ' $work/calls"
 none; run success; rc=$?
 ok "success, no issue: nothing written" "((rc == 0)) && ! grep -qE '^(POST|PATCH)' $work/calls"
 none; run skipped; rc=$?

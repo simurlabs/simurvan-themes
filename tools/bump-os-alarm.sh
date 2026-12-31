@@ -39,8 +39,14 @@ call() { # call METHOD PATH [JSON]: the body on stdout; any status but 2xx fails
     cat "$W/body"
 }
 
-issue=$(call GET "/issues?state=open&per_page=100" |
-    jq -r --arg t "$TITLE" '[.[] | select(.pull_request == null and .title == $t)][0].number // empty')
+# Every page of open issues, so an alarm behind 100 newer ones is found.
+issue='' page=1
+while :; do
+    call GET "/issues?state=open&per_page=100&page=$page" >"$W/page"
+    issue=$(jq -r --arg t "$TITLE" '[.[] | select(.pull_request == null and .title == $t)][0].number // empty' "$W/page")
+    [[ -z $issue && $(jq length "$W/page") == 100 ]] || break
+    page=$((page + 1))
+done
 
 if [[ $result == failure ]]; then
     if [[ -n $issue ]]; then
