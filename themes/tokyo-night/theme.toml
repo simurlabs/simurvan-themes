@@ -1,10 +1,10 @@
-# Tokyo Night: indigo night, rain on a moonlit canal, paper-lantern amber.
+# Tokyo Night: indigo night, rain on a lamplit canal, warm windows.
 # Official Tokyo Night (night) palette; only muted and ansi 8 are lifted
 # in lightness so every word reads at 4.5:1.
 schema = 1
 name = "tokyo-night"
 display_name = "Tokyo Night"
-description = "Indigo night, rain on a canal, amber lanterns"
+description = "Indigo night, rain on a canal, warm lamplit windows"
 author = "Simurvan"
 version = "1.0.0"
 variant = "dark"
@@ -37,9 +37,9 @@ radius_control = 0
 border_width = 1
 shadow = "soft"
 
-# No [background] table: the folder's first picture, wallpapers/1-moonlit-canal.jpg, is the
-# default, and its film is backgrounds/intros/moonlit-canal.mp4 then
-# backgrounds/loops/moonlit-canal.mp4 (found by the picture's stem). Wallpapers 2-4
+# No [background] table: the folder's first picture, wallpapers/1-canal-lamplight.jpg, is the
+# default, and its film is backgrounds/intros/canal-lamplight.mp4 then
+# backgrounds/loops/canal-lamplight.mp4 (found by the picture's stem). Wallpapers 2-4
 # have no film of their own and show as plain stills.
 
 [motion]
