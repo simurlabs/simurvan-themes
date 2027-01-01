@@ -1,10 +1,11 @@
-# Catppuccin Mocha: soothing pastel night, a cat asleep at a rainy attic window.
-# Official Catppuccin Mocha palette (catppuccin/palette v1.8.0); only overlay1 (muted) and the terminal's
+# Catppuccin Mocha: a soothing pastel night as a risograph print, slow meteors over a
+# lakeside observatory, a haloed moon, a blossom garden, a quiet harbour, a ringed moon.
+# Official Catppuccin Mocha palette (catppuccin/palette v1.8.0); only overlay1 (muted), text and the terminal's
 # bright black are lifted in lightness so every word reads at 4.5:1.
 schema = 1
 name = "catppuccin"
 display_name = "Catppuccin"
-description = "Soothing pastel night, a cat asleep at a rainy attic window"
+description = "Risograph night, meteors over a lakeside observatory"
 author = "Simurvan"
 version = "1.0.0"
 variant = "dark"
@@ -37,10 +38,11 @@ radius_control = 0
 border_width = 1
 shadow = "soft"
 
-# No [background] table: the folder's first picture, wallpapers/1-attic-window-cat.jpg, is the
-# default, and its film is backgrounds/intros/attic-window-cat.mp4 then
-# backgrounds/loops/attic-window-cat.mp4 (found by the picture's stem). Wallpapers 2-4
-# have no film of their own and show as plain stills.
+# No [background] table: the folder's first picture, wallpapers/1-observatory-meteors.jpg, is the
+# default, and its film is backgrounds/intros/observatory-meteors.mp4 then
+# backgrounds/loops/observatory-meteors.mp4 (found by the picture's stem). Wallpapers 2-4
+# (night blossom garden, quiet harbour, ringed moon hills) have no film of their own and
+# show as plain stills.
 
 [motion]
 fps = 30

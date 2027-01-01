@@ -1,10 +1,11 @@
-# Catppuccin Latte: soothing pastel morning, a cat asleep in the sun at an attic window.
+# Catppuccin Latte (v2): one luminous pastel morning as a storybook watercolour and coloured-pencil illustration
+# (a lake with two sailboats, a windmill hill with kites, a cliff village in haze, an orchard in blossom).
 # Official Catppuccin Latte palette (catppuccin/palette v1.8.0). Only the word colours too faint to read on a
 # light base are darkened, in lightness only (hue and strength kept), until every word reads at 4.5:1.
 schema = 1
 name = "catppuccin-latte"
 display_name = "Catppuccin Latte"
-description = "Soothing pastel morning, a cat asleep in the sun"
+description = "Pastel morning in watercolour and coloured pencil"
 author = "Simurvan"
 version = "1.0.0"
 variant = "light"
@@ -37,9 +38,9 @@ radius_control = 0
 border_width = 1
 shadow = "soft"
 
-# No [background] table: the folder's first picture, wallpapers/1-attic-window-morning.jpg, is the
-# default, and its film is backgrounds/intros/attic-window-morning.mp4 then
-# backgrounds/loops/attic-window-morning.mp4 (found by the picture's stem). Wallpapers 2-4
+# No [background] table: the folder's first picture, wallpapers/1-morning-lake-sails.jpg, is the
+# default, and its film is backgrounds/intros/morning-lake-sails.mp4 then
+# backgrounds/loops/morning-lake-sails.mp4 (found by the picture's stem). Wallpapers 2-4
 # have no film of their own and show as plain stills.
 
 [motion]

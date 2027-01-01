@@ -1,11 +1,12 @@
-# Nord: arctic blue hour, still fjords, frost, sea fog and quiet snow.
+# Nord: a winter night in the far north as a woodblock print, soft aurora curtains over a
+# snowy fjord, a red hut with one warm window, faceted mountains and quiet snow.
 # Official Nord palette (Polar Night, Snow Storm, Frost, Aurora); only the
 # quiet greys, red, blue and purple are lifted in lightness so every
 # word reads at 4.5:1.
 schema = 1
 name = "nord"
 display_name = "Nord"
-description = "Arctic blue hour, a still fjord, frost and falling snow"
+description = "Woodblock print, aurora over a snowy fjord and a red hut"
 author = "Simurvan"
 version = "1.0.0"
 variant = "dark"
@@ -38,10 +39,11 @@ radius_control = 0
 border_width = 1
 shadow = "soft"
 
-# No [background] table: the folder's first picture, wallpapers/1-blue-hour-fjord.jpg, is the
-# default, and its film is backgrounds/intros/blue-hour-fjord.mp4 then
-# backgrounds/loops/blue-hour-fjord.mp4 (found by the picture's stem). Wallpapers 2-4
-# have no film of their own and show as plain stills.
+# No [background] table: the folder's first picture, wallpapers/1-aurora-fjord.jpg, is the
+# default, and its film is backgrounds/intros/aurora-fjord.mp4 then
+# backgrounds/loops/aurora-fjord.mp4 (found by the picture's stem). Wallpapers 2-4
+# (moonlit spruce creek, harbour at blue hour, icebergs at polar twilight) have no film of
+# their own and show as plain stills.
 
 [motion]
 fps = 30

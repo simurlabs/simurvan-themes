@@ -1,10 +1,11 @@
-# Everforest: a comfortable green forest, a mossy glade pool in early morning mist.
+# Everforest: a comfortable green forest in Ghibli-style gouache, an ancient mossy tree over a
+# misty clearing where morning light falls through the canopy.
 # Official Everforest dark (medium) palette; only grey2, grey1, red and the terminal's
 # grey are lifted in lightness so every word reads at 4.5:1.
 schema = 1
 name = "everforest"
 display_name = "Everforest"
-description = "Soft green forest, a mossy glade pool in morning mist"
+description = "Gouache forest, an ancient tree over a sunlit clearing"
 author = "Simurvan"
 version = "1.0.0"
 variant = "dark"
@@ -37,10 +38,11 @@ radius_control = 0
 border_width = 1
 shadow = "soft"
 
-# No [background] table: the folder's first picture, wallpapers/1-mossy-glade-pool.jpg, is the
-# default, and its film is backgrounds/intros/mossy-glade-pool.mp4 then
-# backgrounds/loops/mossy-glade-pool.mp4 (found by the picture's stem). Wallpapers 2-4
-# have no film of their own and show as plain stills.
+# No [background] table: the folder's first picture, wallpapers/1-ancient-tree-clearing.jpg, is the
+# default, and its film is backgrounds/intros/ancient-tree-clearing.mp4 then
+# backgrounds/loops/ancient-tree-clearing.mp4 (found by the picture's stem). Wallpapers 2-4
+# (mossy forest path, lakeside meadow, cabin with fireflies at dusk) have no film of their own
+# and show as plain stills.
 
 [motion]
 fps = 30
