@@ -1,11 +1,11 @@
-# Gruvbox: retro groove, an autumn millpond at golden hour, warm and faded.
+# Gruvbox: retro groove as a luminist oil painting, a great amber oak above a winding river at golden evening.
 # Official gruvbox dark (medium contrast) palette; only the quiet greys and the
 # reds, blue, purple and aqua of the terminal are lifted in lightness so every
 # word reads at 4.5:1.
 schema = 1
 name = "gruvbox"
 display_name = "Gruvbox"
-description = "Retro groove, an autumn millpond at golden hour"
+description = "Retro groove in oils, an amber oak over a golden river"
 author = "Simurvan"
 version = "1.0.0"
 variant = "dark"
@@ -38,10 +38,11 @@ radius_control = 0
 border_width = 1
 shadow = "soft"
 
-# No [background] table: the folder's first picture, wallpapers/1-autumn-millpond.jpg, is the
-# default, and its film is backgrounds/intros/autumn-millpond.mp4 then
-# backgrounds/loops/autumn-millpond.mp4 (found by the picture's stem). Wallpapers 2-4
-# have no film of their own and show as plain stills.
+# No [background] table: the folder's first picture, wallpapers/1-golden-oak-river.jpg, is the
+# default, and its film is backgrounds/intros/golden-oak-river.mp4 then
+# backgrounds/loops/golden-oak-river.mp4 (found by the picture's stem). Wallpapers 2-4
+# (harvest haystacks, a mossy stone bridge, a windmill by a canal at dusk) have no film of
+# their own and show as plain stills.
 
 [motion]
 fps = 30

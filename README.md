@@ -30,7 +30,7 @@ themes/<name>/
 ```
 
 A film belongs to the picture with the same scene name
-(`1-blue-hour-fjord.jpg` plays `blue-hour-fjord.mp4`) and starts on that
+(`1-aurora-fjord.jpg` plays `aurora-fjord.mp4`) and starts on that
 picture's exact frame. What every key of `theme.toml` means is the OS's
 theme contract, `docs/THEME-SPEC.md` in
 [simurlabs/os](https://github.com/simurlabs/os).

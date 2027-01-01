@@ -1,10 +1,10 @@
-# Rosé Pine: soft dusk, wild roses, pine shadows and gold light.
+# Rosé Pine: a cut-paper moonrise over a mirror lake, pines, wild roses and gold light.
 # Official Rosé Pine (main) palette; only muted and pine are lifted
 # in lightness so every word reads at 4.5:1.
 schema = 1
 name = "rose-pine"
 display_name = "Rosé Pine"
-description = "Rose dusk over a still lake, pines and gold light"
+description = "Cut-paper moonrise over a mirror lake, pines and wild roses"
 author = "Simurvan"
 version = "1.0.0"
 variant = "dark"
@@ -37,9 +37,9 @@ radius_control = 0
 border_width = 1
 shadow = "soft"
 
-# No [background] table: the folder's first picture, wallpapers/1-rose-dusk-lake.jpg, is the
-# default, and its film is backgrounds/intros/rose-dusk-lake.mp4 then
-# backgrounds/loops/rose-dusk-lake.mp4 (found by the picture's stem). Wallpapers 2-4
+# No [background] table: the folder's first picture, wallpapers/1-moonrise-lake.jpg, is the
+# default, and its film is backgrounds/intros/moonrise-lake.mp4 then
+# backgrounds/loops/moonrise-lake.mp4 (found by the picture's stem). Wallpapers 2-4
 # have no film of their own and show as plain stills.
 
 [motion]
